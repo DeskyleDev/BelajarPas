@@ -6,5 +6,6 @@ export type LeadData = { name: string; email: string };
 export type TrackingEvent = {
   event: "PageView" | "ViewContent" | "Lead" | "CompleteRegistration";
   time: string;
-  content_name?: string;
+  payload: { content_name?: string };
+  utm: Record<string, string>;
 };

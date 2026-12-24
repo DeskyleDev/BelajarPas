@@ -45,13 +45,13 @@ Semua tipe dengan skor tertinggi masuk top. Fungsi memilih primary dari jawaban 
 
 | Kunci | Media | Isi dan umur |
 | --- | --- | --- |
-| bp.v1.quiz | localStorage | Jawaban, posisi, nama dan snapshot UTM saat perubahan terakhir. Diganti ketika mengulang. |
-| bp.v1.utm | sessionStorage | Empat parameter aktif sampai sesi tab berakhir |
-| bp.v1.events | sessionStorage | Maksimal 100 event terakhir beserta waktu lokal dan nama konten jika ada |
+| bp.v1.quiz | localStorage | Jawaban, posisi dan nama. Diganti ketika mengulang. |
+| bp.v1.utm | sessionStorage | Lima parameter aktif sampai sesi tab berakhir |
+| bp.v1.events | sessionStorage | Maksimal 100 event terakhir beserta waktu ISO, payload dan UTM saat kejadian |
 
-Jika salah satu utm_source, utm_medium, utm_campaign, utm_content hadir saat pemuatan dokumen, seluruh set kampanye diganti. Parameter yang tidak disertakan dikosongkan. Tanpa parameter baru, sesi tab berlanjut. Nilai dibatasi 200 karakter per kunci. Snapshot kuis tidak digunakan untuk menghidupkan kembali sesi kampanye yang sudah berakhir.
+Jika salah satu utm_source, utm_medium, utm_campaign, utm_content, utm_term hadir saat pemuatan dokumen, seluruh set kampanye diganti. Parameter yang tidak disertakan dikosongkan. Tanpa parameter baru, sesi tab berlanjut. Nilai dibatasi 200 karakter per kunci.
 
-PageView dan CompleteRegistration dicatat saat halaman terkait tampil, termasuk refresh. ViewContent muncul ketika mulai, lanjut, atau ulang. Lead hanya saat submit valid. Log tidak melakukan deduplikasi konversi. Email hanya ada di state LeadForm dan hilang ketika komponen dilepas. Nama tidak masuk log atau teks salinan. URL kampanye tetap dapat terlihat oleh penyedia hosting saat permintaan halaman.
+PageView muncul sekali per pemuatan dokumen saat pertama masuk beranda. ViewContent mencatat awal kuis baru, termasuk ulang. Lead hanya saat submit valid. Ref pendingResult dikonsumsi sekali saat hasil baru tampil, sehingga refresh tidak mengulang CompleteRegistration. Jika fbq tersedia, event diteruskan ke sana. Reset Log hanya menghapus riwayat simulasi. Email hanya ada di state LeadForm dan hilang ketika komponen dilepas. Nama tidak masuk log atau teks salinan. URL kampanye tetap dapat terlihat oleh penyedia hosting saat permintaan halaman.
 
 Jika browser memblokir penyimpanan, fungsi pembungkus menangani kegagalan dan aplikasi memakai memori. Kegagalan menyimpan progres memunculkan peringatan. Data rusak ditolak saat pemulihan. Dua tab berbagi progres lokal tanpa sinkronisasi langsung, sehingga penulisan terakhir berlaku.
 

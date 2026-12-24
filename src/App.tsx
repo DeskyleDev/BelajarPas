@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { styles, type LearningStyle } from "./types/quiz";
 import { questions } from "./data/questions";
-import { read, save, track, utm } from "./utils/tracking";
+import { read, save, trackPixelEvent } from "./utils/tracking";
+import { score } from "./utils/scoring";
 import { LandingPage } from "./components/LandingPage";
 import { QuizFlow, LeadForm } from "./components/QuizFlow";
 import { ResultPage } from "./components/ResultPage";
@@ -35,16 +36,21 @@ export default function App() {
   const [saved, setSaved] = useState(true);
   const { answers, step, name } = state;
   const home = page === "/";
+  const viewedLanding = useRef(false);
+  const pendingResult = useRef(false);
   function update(next: State) {
     setState(next);
-    setSaved(save("quiz", { ...next, utm }));
+    setSaved(
+      save("quiz", { answers: next.answers, step: next.step, name: next.name }),
+    );
   }
   function go(path: string) {
     history.pushState(null, "", path);
     setPage(path);
   }
   function start() {
-    track("ViewContent");
+    if (name || !answers.length)
+      trackPixelEvent("ViewContent", { content_name: "Kuis Gaya Belajar" });
     if (name) update(empty);
     go("/kuis");
   }
@@ -58,13 +64,21 @@ export default function App() {
   useEffect(() => {
     if (location.pathname !== page)
       history.replaceState(null, "", page + location.search);
-    if (home) track("PageView");
-    if (page === "/hasil") track("CompleteRegistration");
+    if (home && !viewedLanding.current) {
+      viewedLanding.current = true;
+      trackPixelEvent("PageView");
+    }
+    if (page === "/hasil" && pendingResult.current) {
+      pendingResult.current = false;
+      trackPixelEvent("CompleteRegistration", {
+        content_name: score(answers).primary,
+      });
+    }
     document.title =
       { "/": "Kuis Gaya Belajar", "/kuis": "Kuis", "/hasil": "Hasil Kuis" }[
         page
       ] + " | BelajarPas";
-  }, [page]);
+  }, [page, home, answers]);
   useEffect(() => {
     if (home && location.hash) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
@@ -130,8 +144,10 @@ export default function App() {
           <LeadForm
             back={() => update({ ...state, step: step - 1 })}
             submit={(name) => {
+              if (pendingResult.current) return;
+              pendingResult.current = true;
               update({ ...state, name });
-              track("Lead");
+              trackPixelEvent("Lead");
               go("/hasil");
             }}
           />

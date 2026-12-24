@@ -15,6 +15,13 @@ try {
       permissions: ["clipboard-read", "clipboard-write"],
     });
     const errors = [];
+    page.on("console", (m) => {
+      if (m.type() === "error") errors.push(m.text());
+    });
+    const history = () =>
+      page.evaluate(() =>
+        JSON.parse(sessionStorage.getItem("bp.v1.events") ?? "[]"),
+      );
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("request", (r) => {
       if (!r.url().startsWith(base)) errors.push(r.url());
@@ -34,7 +41,7 @@ try {
     };
     await page.goto(
       base +
-        "?utm_source=instagram&utm_medium=paid_social&utm_campaign=belajarpas_kuis&utm_content=hero",
+        "?utm_source=instagram&utm_medium=paid_social&utm_campaign=belajarpas_kuis&utm_content=hero&utm_term=belajar",
     );
     await shot("beranda");
     if (width < 640) {
@@ -45,6 +52,8 @@ try {
     await shot("kuis");
     const pick = (i) => page.locator(".option").nth(i).click();
     await pick(1);
+    await page.locator("header button").click();
+    await page.locator("header button").click();
     await page.reload();
     await page.locator(".panel .plain").click();
     assert.equal(
@@ -55,6 +64,12 @@ try {
     await page.locator("form .btn").click();
     assert.equal(await page.locator("[aria-invalid=true]").count(), 2);
     await page.fill("#name", "Dinda");
+    await page.fill("#email", "salah");
+    await page.locator("form .btn").click();
+    assert.deepEqual(
+      (await history()).map((e) => e.event),
+      ["PageView", "ViewContent"],
+    );
     await page.fill("#email", "dinda@contoh.id");
     await shot("form");
     await page.locator("form .btn").click();
@@ -79,8 +94,33 @@ try {
       "CompleteRegistration",
     ]);
     assert.match(await page.innerText("dialog"), /instagram/);
+    const log = await history();
+    assert.deepEqual(
+      log.map((e) => e.payload),
+      [
+        {},
+        { content_name: "Kuis Gaya Belajar" },
+        {},
+        { content_name: "Visual" },
+      ],
+    );
+    for (const e of log)
+      assert.deepEqual(e.utm, {
+        utm_source: "instagram",
+        utm_medium: "paid_social",
+        utm_campaign: "belajarpas_kuis",
+        utm_content: "hero",
+        utm_term: "belajar",
+      });
     await page.keyboard.press("Escape");
     await page.reload();
+    await page.locator(".result").waitFor();
+    assert.deepEqual(await history(), log);
+    await page.getByRole("button", { name: "Simulasi Tracking Log" }).click();
+    await page.getByText("Reset Log").click();
+    assert.deepEqual(await history(), []);
+    assert.match(await page.innerText("dialog"), /belajarpas_kuis/);
+    await page.keyboard.press("Escape");
     await page.getByText("Ulangi Kuis").click();
     await page.locator(".option").first().waitFor();
     assert.equal(await page.locator("[aria-pressed=true]").count(), 0);

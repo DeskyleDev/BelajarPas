@@ -13,9 +13,13 @@ npm ci
 npm run dev
 ```
 
-Buka alamat yang dicetak Vite. Untuk demo kampanye, buka [contoh URL lokal](http://localhost:5173/?utm_source=instagram&utm_medium=paid_social&utm_campaign=belajarpas_kuis&utm_content=hero) dan sesuaikan port jika perlu.
+## Simulasi Meta Pixel dan UTM
+
+Buka alamat yang dicetak Vite. Untuk demo kampanye, buka [contoh URL lokal](http://localhost:5173/?utm_source=instagram&utm_medium=paid_social&utm_campaign=belajarpas_kuis&utm_content=hero&utm_term=belajar) dan sesuaikan port jika perlu.
 
 Pilih **Mulai Kuis**, jawab delapan pertanyaan, lalu gunakan nama dan email contoh. Buka **Simulasi Tracking Log** di bagian bawah halaman hasil. Urutan normal adalah PageView → ViewContent → Lead → CompleteRegistration. Setiap event juga tercatat di konsol browser. Tidak perlu akun, API key, database, atau SDK pelacakan.
+
+Lima parameter UTM disimpan di sessionStorage selama sesi tab. Setiap entri simulasi menyertakan waktu, payload, dan UTM saat event terjadi. Reset Log menghapus riwayat tanpa menghapus UTM atau progres. Muat ulang beranda untuk memulai pemeriksaan baru. Jika window.fbq tersedia, aplikasi memanggilnya dengan aksi track. Tidak ada Pixel ID atau skrip pelacakan bawaan. 
 
 Nama dan jawaban bertahan di browser. Email hanya divalidasi di formulir. Hindari memasukkan data pribadi ke parameter URL. Untuk membersihkan seluruh data demo, hapus data situs melalui pengaturan browser.
 
@@ -27,4 +31,3 @@ Nama dan jawaban bertahan di browser. Email hanya divalidasi di formulir. Hindar
 - [Prompt ilustrasi dan cara memasang](docs/PROMPT-ILUSTRASI.md)
 - [Pengujian](TESTING.md) dan [deployment](DEPLOYMENT.md)
 - [Screenshot desktop dan ponsel](docs/screenshots)
-

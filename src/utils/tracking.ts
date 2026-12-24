@@ -21,7 +21,13 @@ export function save(key: string, data: unknown, session = false) {
   }
 }
 const query = new URLSearchParams(location.search);
-const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
+const keys = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+];
 const cached = read("utm", true);
 const fresh = keys.some((k) => query.has(k));
 export const utm = Object.fromEntries(
@@ -33,23 +39,53 @@ export const utm = Object.fromEntries(
   }),
 );
 save("utm", utm, true);
+declare global {
+  interface Window {
+    fbq?: (
+      action: "track",
+      event: TrackingEvent["event"],
+      payload: TrackingEvent["payload"],
+    ) => void;
+  }
+}
+
 const past = read("events", true);
 export const events: TrackingEvent[] = Array.isArray(past)
-  ? past.filter(
-      (e) =>
-        typeof e?.event === "string" &&
-        typeof e.time === "string" &&
-        (!e.content_name || typeof e.content_name === "string"),
-    )
+  ? past
+      .slice(-100)
+      .filter(
+        (e) =>
+          typeof e?.event === "string" &&
+          typeof e.time === "string" &&
+          e.payload &&
+          e.utm,
+      )
   : [];
-export function track(event: TrackingEvent["event"]) {
-  const item = {
+export function resetLog() {
+  events.length = 0;
+  save("events", events, true);
+}
+
+export function trackPixelEvent(
+  event: TrackingEvent["event"],
+  payload: TrackingEvent["payload"] = {},
+) {
+  if (typeof window.fbq === "function") {
+    try {
+      window.fbq("track", event, payload);
+      return;
+    } catch {
+      // Keep the quiz usable if the external integration fails.
+    }
+  }
+  const item: TrackingEvent = {
     event,
-    time: new Date().toLocaleTimeString("id-ID"),
-    ...(event === "ViewContent" ? { content_name: "Kuis Gaya Belajar" } : {}),
+    time: new Date().toISOString(),
+    payload: { ...payload },
+    utm: Object.fromEntries(Object.entries(utm).filter(([, value]) => value)),
   };
   events.push(item);
   if (events.length > 100) events.shift();
   save("events", events, true);
-  console.log("[Simulasi Pixel]", item, utm);
+  console.log("[Simulasi Meta Pixel]", item);
 }
